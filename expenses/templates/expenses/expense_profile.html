@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold text-center">Your Expenses</h2>
+
+{% for month, data in month_expenses.items %}
+<div class="card shadow-lg rounded mb-4 expense-card">
+  <!-- Month Header with total -->
+  <div class="card-header d-flex justify-content-between align-items-center month-header">
+    <h5 class="mb-0">{{ month }}</h5>
+    <span class="fw-semibold">Total: ₹{{ data.total }}</span>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" style="table-layout: fixed;">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 30%;">Title</th>
+            <th style="width: 15%;">Amount</th>
+            <th style="width: 20%;">Category</th>
+            <th style="width: 20%;">Date</th>
+            {% if user.is_authenticated %}<th style="width: 15%;">Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for exp in data.entries %}
+          <tr class="expense-row">
+            <td class="text-truncate" title="{{ exp.title }}">{{ exp.title }}</td>
+            <td>₹{{ exp.amount }}</td>
+            <td class="text-truncate" title="{{ exp.category }}">{{ exp.category }}</td>
+            <td>{{ exp.date }}</td>
+            {% if user.is_authenticated %}
+            <td>
+              <a href="{% url 'edit_expense' exp.pk %}" class="btn btn-sm btn-warning me-1">Edit</a>
+              <form action="{% url 'delete_expense' exp.pk %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-muted">No expenses in this month.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% empty %}
+<p class="text-center text-muted">No expenses yet.</p>
+{% endfor %}
+
+<style>
+/* Card Styling */
+.expense-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.expense-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+/* Month Header Gradient */
+.month-header {
+    background: linear-gradient(135deg, #007bff, #00b4d8);
+    color: #fff;
+    padding: 15px 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* Table Row Hover */
+.expense-row:hover {
+    background-color: rgba(0,123,255,0.05);
+    transition: background-color 0.2s ease;
+}
+
+/* Buttons */
+.btn-warning {
+    border-radius: 6px;
+}
+.btn-danger {
+    border-radius: 6px;
+}
+.btn-warning:hover {
+    background-color: #e0a800;
+}
+.btn-danger:hover {
+    background-color: #c82333;
+}
+
+/* Truncate long text */
+td.text-truncate {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+</style>
+
+{% endblock %}
